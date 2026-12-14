@@ -43,12 +43,24 @@
           class="w-full px-3.5 py-1.5 rounded-lg text-sm bg-white/10 text-white placeholder-emerald-200 border border-white/20 focus:outline-none focus:bg-white focus:text-slate-900 focus:placeholder-slate-400 transition" />
       </div>
 
-      <!-- ALTERNADOR EXECUTIVO / TÉCNICO -->
-      <div class="flex items-center gap-2">
-        <button id="toggleTechBtn" onclick="toggleTechMode()"
-          class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-emerald-400/40 bg-white/10 hover:bg-white/20 transition flex items-center gap-2">
-          <span id="modeDot" class="w-2.5 h-2.5 rounded-full bg-emerald-300"></span>
-          <span id="modeLabel">Modo Executivo</span>
+      <!-- ALTERNADOR EXECUTIVO / TÉCNICO (PÍLULA SEGMENTADA) -->
+      <div class="inline-flex items-center p-1 rounded-xl bg-black/25 border border-white/15">
+        <button id="btnExec" onclick="setTechMode(false)"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition bg-[#02754F] text-white border border-[#00D97A]/50 shadow-sm">
+          <svg class="w-4 h-4 text-[#00D97A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+          </svg>
+          <span>Modo Executivo</span>
+        </button>
+
+        <button id="btnTech" onclick="setTechMode(true)"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition text-emerald-200/80 hover:text-white border border-transparent">
+          <svg class="w-4 h-4 text-emerald-300/80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <polyline points="4 17 10 11 4 5"></polyline>
+            <line x1="12" y1="19" x2="20" y2="19"></line>
+          </svg>
+          <span>Modo Técnico BI</span>
         </button>
       </div>
     </div>
@@ -417,11 +429,25 @@
       document.getElementById('tab-' + tabId).className = 'tab-btn px-4 py-2 rounded-lg text-xs font-bold dbm-green text-white transition';
     }
 
-    function toggleTechMode() {
-      document.body.classList.toggle('tech-mode');
-      const isTech = document.body.classList.contains('tech-mode');
-      document.getElementById('modeLabel').textContent = isTech ? 'Modo Técnico BI' : 'Modo Executivo';
-      document.getElementById('modeDot').className = isTech ? 'w-2.5 h-2.5 rounded-full dbm-accent' : 'w-2.5 h-2.5 rounded-full bg-emerald-300';
+    function setTechMode(isTech) {
+      const btnExec = document.getElementById('btnExec');
+      const btnTech = document.getElementById('btnTech');
+      const activeClass = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition bg-[#02754F] text-white border border-[#00D97A]/50 shadow-sm';
+      const inactiveClass = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition text-emerald-200/80 hover:text-white border border-transparent';
+
+      if (isTech) {
+        document.body.classList.add('tech-mode');
+        btnTech.className = activeClass;
+        btnTech.querySelector('svg').className = 'w-4 h-4 text-[#00D97A]';
+        btnExec.className = inactiveClass;
+        btnExec.querySelector('svg').className = 'w-4 h-4 text-emerald-300/80';
+      } else {
+        document.body.classList.remove('tech-mode');
+        btnExec.className = activeClass;
+        btnExec.querySelector('svg').className = 'w-4 h-4 text-[#00D97A]';
+        btnTech.className = inactiveClass;
+        btnTech.querySelector('svg').className = 'w-4 h-4 text-emerald-300/80';
+      }
     }
 
     function toggleClara() {
