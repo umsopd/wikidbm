@@ -14,12 +14,11 @@
     .dbm-accent { background-color: #00D97A; color: #04503F; }
     .text-dbm-dark { color: #04503F; }
     .text-dbm-green { color: #02754F; }
-    .border-dbm-green { border-color: #02754F; }
     .tech-only { display: none; }
     body.tech-mode .tech-only { display: block; }
-    body.tech-mode span.tech-only, body.tech-mode td.tech-only, body.tech-mode th.tech-only { display: table-cell; }
-    body.tech-mode .tech-inline { display: inline-flex; }
-    .tech-inline { display: none; }
+    body.tech-mode th.tech-only, body.tech-mode td.tech-only { display: table-cell; }
+    .page-view { display: none; }
+    .page-view.active { display: block; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -27,7 +26,7 @@
   <!-- HEADER SUPERIOR -->
   <header class="dbm-dark text-white sticky top-0 z-30 shadow-md">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="openPage('home')">
         <div class="w-9 h-9 rounded-lg dbm-accent flex items-center justify-center font-extrabold text-sm tracking-tight shadow">
           DBM
         </div>
@@ -37,9 +36,9 @@
         </div>
       </div>
 
-      <!-- BUSCA GLOBAL -->
+      <!-- BUSCA GLOBAL (MOBILIZE) -->
       <div class="flex-1 max-w-md hidden md:block">
-        <input id="globalSearch" type="text" placeholder="Buscar indicador, fórmula, regra (ex: NS, NR17, RGdB)..."
+        <input id="globalSearch" type="text" placeholder="Buscar indicador na carteira ativa (ex: NS, NR17, RGdB)..."
           class="w-full px-3.5 py-1.5 rounded-lg text-sm bg-white/10 text-white placeholder-emerald-200 border border-white/20 focus:outline-none focus:bg-white focus:text-slate-900 focus:placeholder-slate-400 transition" />
       </div>
 
@@ -51,7 +50,7 @@
             <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
             <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
           </svg>
-          <span>Modo Executivo</span>
+          <span class="hidden sm:inline">Modo Executivo</span>
         </button>
 
         <button id="btnTech" onclick="setTechMode(true)"
@@ -60,7 +59,7 @@
             <polyline points="4 17 10 11 4 5"></polyline>
             <line x1="12" y1="19" x2="20" y2="19"></line>
           </svg>
-          <span>Modo Técnico BI</span>
+          <span class="hidden sm:inline">Modo Técnico BI</span>
         </button>
       </div>
     </div>
@@ -69,98 +68,216 @@
   <!-- LAYOUT PRINCIPAL -->
   <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 flex flex-col lg:flex-row gap-6">
 
-    <!-- MENU LATERAL (CARTEIRAS) -->
+    <!-- MENU LATERAL (SELETOR DE PÁGINAS & CARTEIRAS) -->
     <aside class="w-full lg:w-64 shrink-0 space-y-4">
       <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">Carteiras / Operações</div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">Navegação</div>
         <nav class="space-y-1.5">
-          <button class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg dbm-green text-white text-sm font-semibold shadow-sm">
-            <span>Mobilize</span>
-            <span class="text-[10px] px-2 py-0.5 rounded-full dbm-accent font-bold">Piloto</span>
+          <button id="nav-home" onclick="openPage('home')"
+            class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg dbm-green text-white text-sm font-semibold shadow-sm transition">
+            <span class="flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"></path>
+              </svg>
+              Visão Geral (Início)
+            </span>
           </button>
-          <div class="px-3 py-2 rounded-lg text-sm text-slate-400 flex items-center justify-between bg-slate-50">
+        </nav>
+
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mt-5 mb-2.5">Carteiras / Operações</div>
+        <nav class="space-y-1.5">
+          <button id="nav-mobilize" onclick="openPage('mobilize')"
+            class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-100 text-sm font-semibold transition">
+            <span>Mobilize</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-dbm-dark font-bold">Piloto</span>
+          </button>
+
+          <button id="nav-ligga" onclick="openPage('ligga')"
+            class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-100 text-sm font-semibold transition">
             <span>Ligga</span>
-            <span class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded">Em breve</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Mapeando</span>
+          </button>
+
+          <div class="px-3 py-2 rounded-lg text-sm text-slate-400 flex items-center justify-between bg-slate-50">
+            <span>Banco da Amazônia</span>
+            <span class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded">Fila</span>
           </div>
           <div class="px-3 py-2 rounded-lg text-sm text-slate-400 flex items-center justify-between bg-slate-50">
-            <span>J Macedo</span>
-            <span class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded">Cronograma</span>
+            <span>Stellantis</span>
+            <span class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded">Fila</span>
           </div>
           <div class="px-3 py-2 rounded-lg text-sm text-slate-400 flex items-center justify-between bg-slate-50">
-            <span>Juntos Seguro</span>
-            <span class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded">Cronograma</span>
+            <span>BNDES / Amil</span>
+            <span class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded">Fila</span>
           </div>
           <div class="px-3 py-2 rounded-lg text-sm text-slate-400 flex items-center justify-between bg-slate-50">
-            <span>Porto de Itapoá</span>
-            <span class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded">Cronograma</span>
+            <span>Renault / Boticário</span>
+            <span class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded">Fila</span>
           </div>
         </nav>
       </div>
 
       <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm text-xs space-y-2">
-        <div class="font-bold text-dbm-dark">Status da Homologação</div>
+        <div class="font-bold text-dbm-dark">Governança MIS / BI</div>
         <div class="flex items-center gap-2 text-emerald-700 font-medium">
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          Versão v1.0 — Dez/2026
+          Versão v1.1 — Dez/2026
         </div>
         <p class="text-slate-500 leading-relaxed">
-          Base oficial de regras, SLAs e rastreabilidade sob gestão de MIS / BI da DBM.
+          Repositório oficial de regras de negócio, SLAs, linhagem técnica e trilha de auditoria da DBM.
         </p>
       </div>
     </aside>
 
-    <!-- ÁREA CENTRAL DE CONTEÚDO -->
-    <main class="flex-1 space-y-6">
+    <!-- ÁREA CENTRAL -->
+    <main class="flex-1 min-w-0">
 
-      <!-- HERO DA CARTEIRA -->
-      <section class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div class="flex items-center gap-2 mb-1">
-              <span class="text-xs font-bold uppercase tracking-wider text-dbm-green">Carteira Piloto</span>
-              <span class="text-slate-300">•</span>
-              <span class="text-xs text-slate-500">100% Receptivo (Voz & WhatsApp/Texto)</span>
-            </div>
-            <h1 class="text-2xl font-extrabold text-dbm-dark">Operação Mobilize</h1>
-            <p class="text-sm text-slate-600 mt-1">
-              Ecossistema composto por 4 dashboards oficiais: <strong>MFS</strong>, <strong>Hora a Hora (D-0)</strong>, <strong>MBA</strong> e <strong>Renault Geely do Brasil (RGdB)</strong>.
+      <!-- ===================================== -->
+      <!-- PÁGINA 1: HOME / VISÃO GERAL          -->
+      <!-- ===================================== -->
+      <div id="page-home" class="page-view active space-y-6">
+        <section class="dbm-dark text-white rounded-2xl p-6 sm:p-8 shadow-sm relative overflow-hidden">
+          <div class="relative z-10 max-w-2xl">
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full dbm-accent mb-3">
+              Single Source of Truth
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight">
+              Wiki de Governança & Compliance de Indicadores
+            </h1>
+            <p class="text-sm text-emerald-100 mt-2 leading-relaxed">
+              Consulte as regras oficiais de cálculo, SLAs, sistemas de origem, pontos focais e histórico de alterações das operações sob gestão de MIS / Business Intelligence da DBM.
             </p>
+            <div class="flex flex-wrap gap-3 mt-5">
+              <button onclick="openPage('mobilize')"
+                class="px-4 py-2 rounded-lg text-xs font-bold dbm-accent hover:opacity-90 transition shadow">
+                Abrir Piloto Mobilize →
+              </button>
+              <button onclick="openPage('ligga')"
+                class="px-4 py-2 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-white border border-white/20 transition">
+                Iniciar Mapeamento Ligga
+              </button>
+            </div>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <span class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-dbm-dark border border-emerald-200">
-              D-1: Atualização 08h00
-            </span>
-            <span class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-dbm-dark border border-emerald-200">
-              D-0: Hora/Hora (08h–20h)
-            </span>
+        </section>
+
+        <!-- CARDS DE STATUS DO CRONOGRAMA -->
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+            <div class="text-xs font-bold text-slate-400 uppercase">Carteiras Mapeadas</div>
+            <div class="text-3xl font-extrabold text-dbm-dark mt-1">1 <span class="text-sm font-medium text-slate-400">/ 7+</span></div>
+            <p class="text-xs text-emerald-700 font-medium mt-1">Mobilize (aguardando só papéis da Qualidade)</p>
           </div>
-        </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+            <div class="text-xs font-bold text-slate-400 uppercase">Em Mapeamento</div>
+            <div class="text-3xl font-extrabold text-amber-600 mt-1">1</div>
+            <p class="text-xs text-slate-500 mt-1">Ligga — próximo levantamento do cronograma</p>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+            <div class="text-xs font-bold text-slate-400 uppercase">Padrão de Controle</div>
+            <div class="text-3xl font-extrabold text-dbm-green mt-1">100%</div>
+            <p class="text-xs text-slate-500 mt-1">Visão Executiva + Modo Técnico BI integrados</p>
+          </div>
+        </section>
 
-        <!-- ABAS DE NAVEGAÇÃO -->
-        <div class="flex flex-wrap gap-2 border-t border-slate-100 mt-5 pt-4">
-          <button onclick="switchTab('indicadores')" id="tab-indicadores"
-            class="tab-btn px-4 py-2 rounded-lg text-xs font-bold dbm-green text-white transition">
-            Catálogo de Indicadores
-          </button>
-          <button onclick="switchTab('arquitetura')" id="tab-arquitetura"
-            class="tab-btn px-4 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
-            Painéis & Arquitetura
-          </button>
-          <button onclick="switchTab('compliance')" id="tab-compliance"
-            class="tab-btn px-4 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
-            Compliance & Pontos Focais
-          </button>
-          <button onclick="switchTab('historico')" id="tab-historico"
-            class="tab-btn px-4 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
-            Histórico & Aditivos
-          </button>
-        </div>
-      </section>
+        <!-- ACESSO RÁPIDO ÀS CARTEIRAS -->
+        <section class="space-y-3">
+          <h2 class="text-base font-bold text-dbm-dark">Carteiras no Cronograma de Compliance</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div onclick="openPage('mobilize')" class="bg-white rounded-xl border border-slate-200 hover:border-[#02754F] p-5 shadow-sm cursor-pointer transition group">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-base text-dbm-dark group-hover:text-dbm-green">Operação Mobilize</h3>
+                <span class="text-[10px] px-2.5 py-1 rounded-full bg-emerald-100 text-dbm-dark font-bold">95% Concluído</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-2">
+                4 dashboards (MFS, Hora a Hora D-0, MBA e RGdB). Regras de NS 20s, NR17, Forecast, Tabulador Interno, caminhos de rede e pontos focais já documentados.
+              </p>
+              <div class="text-xs font-semibold text-dbm-green mt-3">Acessar documentação →</div>
+            </div>
 
-      <!-- ABA 1: CATÁLOGO DE INDICADORES -->
-      <section id="view-indicadores" class="tab-view space-y-4">
-        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex flex-wrap gap-1.5" id="categoryFilters">
+            <div onclick="openPage('ligga')" class="bg-white rounded-xl border border-slate-200 hover:border-amber-500 p-5 shadow-sm cursor-pointer transition group">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-base text-dbm-dark">Operação Ligga</h3>
+                <span class="text-[10px] px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-bold">Em Mapeamento</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-2">
+                Estrutura pronta para receber o levantamento de indicadores, sistemas de origem, caminhos de rede, SLAs e pontos focais da carteira Ligga.
+              </p>
+              <div class="text-xs font-semibold text-amber-700 mt-3">Abrir checklist de levantamento →</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- REGRAS GERAIS DE GOVERNANÇA -->
+        <section class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <h2 class="text-base font-bold text-dbm-dark mb-3">Pilares de Governança MIS / BI</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-600">
+            <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+              <div class="font-bold text-dbm-dark mb-1">1. Canal Único de Demandas</div>
+              Criação ou alteração de indicadores apenas via chamado formal ou e-mail com aprovação registrada.
+            </div>
+            <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+              <div class="font-bold text-dbm-dark mb-1">2. Data de Corte & Rastreabilidade</div>
+              Toda mudança de regra recebe data exata de vigência, preservando o histórico retroativo intacto.
+            </div>
+            <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+              <div class="font-bold text-dbm-dark mb-1">3. Custódia Técnica</div>
+              Mapeamento completo de scripts (Python/Pentaho), tabelas SQL Server e backup versionado de arquivos <span class="mono">.pbix</span>.
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===================================== -->
+      <!-- PÁGINA 2: CARTEIRA MOBILIZE           -->
+      <!-- ===================================== -->
+      <div id="page-mobilize" class="page-view space-y-6">
+        <section class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs font-bold uppercase tracking-wider text-dbm-green">Carteira Piloto</span>
+                <span class="text-slate-300">•</span>
+                <span class="text-xs text-slate-500">100% Receptivo (Voz & WhatsApp/Texto)</span>
+              </div>
+              <h1 class="text-2xl font-extrabold text-dbm-dark">Operação Mobilize</h1>
+              <p class="text-sm text-slate-600 mt-1">
+                4 dashboards oficiais: <strong>MFS</strong>, <strong>Hora a Hora (D-0)</strong>, <strong>MBA</strong> e <strong>Renault Geely do Brasil (RGdB)</strong>.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-dbm-dark border border-emerald-200">
+                D-1: 08h00
+              </span>
+              <span class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-dbm-dark border border-emerald-200">
+                D-0: 08h–20h (Hora/Hora)
+              </span>
+            </div>
+          </div>
+
+          <!-- ABAS MOBILIZE -->
+          <div class="flex flex-wrap gap-2 border-t border-slate-100 mt-5 pt-4">
+            <button onclick="switchMobTab('indicadores')" id="mobtab-indicadores"
+              class="mobtab-btn px-4 py-2 rounded-lg text-xs font-bold dbm-green text-white transition">
+              Catálogo de Indicadores
+            </button>
+            <button onclick="switchMobTab('arquitetura')" id="mobtab-arquitetura"
+              class="mobtab-btn px-4 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+              Painéis & Arquitetura
+            </button>
+            <button onclick="switchMobTab('compliance')" id="mobtab-compliance"
+              class="mobtab-btn px-4 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+              Compliance & Pontos Focais
+            </button>
+            <button onclick="switchMobTab('historico')" id="mobtab-historico"
+              class="mobtab-btn px-4 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+              Histórico & Aditivos
+            </button>
+          </div>
+        </section>
+
+        <!-- ABA: INDICADORES -->
+        <section id="mobview-indicadores" class="mobtab-view space-y-4">
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-wrap gap-1.5">
             <button onclick="filterCategory('Todos')" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold dbm-dark text-white">Todos</button>
             <button onclick="filterCategory('Forecast')" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600">Planejamento & Forecast</button>
             <button onclick="filterCategory('SLA')" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600">Atendimento & SLA</button>
@@ -168,214 +285,220 @@
             <button onclick="filterCategory('Texto')" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600">Texto / WhatsApp (RGdB)</button>
             <button onclick="filterCategory('Qualidade')" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600">Satisfação & Performance</button>
           </div>
-          <input id="mobileSearch" type="text" placeholder="Filtrar métrica..."
-            class="md:hidden px-3 py-1.5 rounded-lg text-xs border border-slate-300" />
-        </div>
 
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="dbm-dark text-white text-xs uppercase tracking-wider">
-                  <th class="py-3 px-4">Indicador</th>
-                  <th class="py-3 px-4">Fórmula / Regra de Negócio</th>
-                  <th class="py-3 px-4">Escopo / Painéis</th>
-                  <th class="py-3 px-4 tech-only">Fonte / Tabela Técnica</th>
-                </tr>
-              </thead>
-              <tbody id="indicatorsTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ABA 2: PAINÉIS & ARQUITETURA -->
-      <section id="view-arquitetura" class="tab-view hidden space-y-4">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-            <span class="text-[11px] font-bold uppercase text-dbm-green">Painel 01 • D-1</span>
-            <h3 class="font-bold text-base text-dbm-dark mt-1">Mobilize Financial Services (MFS)</h3>
-            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
-              Consolidação diária (6 suboperações segmentadas no Power BI) cobrindo Forecast, Atendimento/SLA (20s), Logados/NR17, Pesquisa (NPS/CSAT/FCR), Diário de Bordo e Performance.
-            </p>
-            <div class="mt-3 text-[11px] font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5">
-              Nota: Canal WhatsApp temporariamente desativado neste painel.
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="dbm-dark text-white text-xs uppercase tracking-wider">
+                    <th class="py-3 px-4">Indicador</th>
+                    <th class="py-3 px-4">Fórmula / Regra de Negócio</th>
+                    <th class="py-3 px-4">Escopo / Painéis</th>
+                    <th class="py-3 px-4 tech-only">Fonte / Tabela Técnica</th>
+                  </tr>
+                </thead>
+                <tbody id="indicatorsTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
             </div>
           </div>
+        </section>
 
-          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-            <span class="text-[11px] font-bold uppercase text-dbm-green">Painel 02 • Intraday D-0</span>
-            <h3 class="font-bold text-base text-dbm-dark mt-1">Mobilize Hora a Hora</h3>
-            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
-              Monitoramento operacional do dia corrente atualizado de hora em hora (08h00 às 20h00), com abertura por hora fechada e intervalos de 10 minutos.
-            </p>
-          </div>
-
-          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-            <span class="text-[11px] font-bold uppercase text-dbm-green">Painel 03 • D-1</span>
-            <h3 class="font-bold text-base text-dbm-dark mt-1">Mobilize Beyond Automotive (MBA)</h3>
-            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
-              4 suboperações integrando telefonia NEXCORE (Python/SQL Server) e Orion (Pentaho), além de Pesquisa de Satisfação e Diário de Bordo.
-            </p>
-          </div>
-
-          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-            <span class="text-[11px] font-bold uppercase text-dbm-green">Painel 04 • D-1 Voz & Texto</span>
-            <h3 class="font-bold text-base text-dbm-dark mt-1">Renault Geely do Brasil (RGdB)</h3>
-            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
-              Filas dedicadas de Voz (NEXCORE) e acompanhamento de atendimentos WhatsApp/Texto via Tabulador Interno (concessionárias, motivos e faixas horárias).
-            </p>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
-          <h3 class="font-bold text-base text-dbm-dark">Fluxo Técnico & Exposição</h3>
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
-            <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
-              <div class="font-bold text-dbm-dark">1. Origem</div>
-              <div class="text-slate-600 mt-1">NEXCORE, Orion, Tabulador Interno, Forecast WFM e Diário de Bordo.</div>
-            </div>
-            <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
-              <div class="font-bold text-dbm-dark">2. ETL & Processamento</div>
-              <div class="text-slate-600 mt-1">Rotinas Python/SQL Server e Pentaho executadas diariamente em VM dedicada.</div>
-            </div>
-            <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
-              <div class="font-bold text-dbm-dark">3. Modelagem</div>
-              <div class="text-slate-600 mt-1">Star Schema híbrido no banco interno com medidas DAX e Glossário Interativo.</div>
-            </div>
-            <div class="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200">
-              <div class="font-bold text-dbm-dark">4. Portal BI DBM</div>
-              <div class="text-slate-600 mt-1">Exposição protegida por login individual com atualização automática (08h00 / Intraday).</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ABA 3: COMPLIANCE & PONTOS FOCAIS -->
-      <section id="view-compliance" class="tab-view hidden space-y-4">
-        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-          <h3 class="font-bold text-base text-dbm-dark mb-3">Pontos Focais & Responsabilidades (RACI)</h3>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-            <div class="p-3.5 rounded-lg border border-slate-200">
-              <div class="font-bold text-dbm-green uppercase">Operação</div>
-              <div class="font-bold text-sm text-slate-800 mt-1">Arthur Victor Pereira Da Rocha (Gerente)</div>
-              <div class="font-bold text-sm text-slate-800">Wesley Damiao Soares (Coordenador)</div>
-              <div class="text-slate-500 mono mt-1">arthur@dbm.com.br • wesley.soares@dbm.com.br</div>
-              <p class="text-slate-600 mt-1.5">Validação de resultados, consumo gerencial, quadro de funcionários e Diário de Bordo.</p>
-            </div>
-
-            <div class="p-3.5 rounded-lg border border-slate-200">
-              <div class="font-bold text-dbm-green uppercase">Planejamento (WFM)</div>
-              <div class="font-bold text-sm text-slate-800 mt-1">Andre De Oliveira Rocha (Analist Cont Desk)</div>
-              <div class="text-slate-500 mono mt-1">andre.rocha@dbm.com.br</div>
-              <p class="text-slate-600 mt-1.5">Fornecimento das bases de Forecast (volume, NS previsto, HC previsto) e escalas.</p>
-            </div>
-
-            <div class="p-3.5 rounded-lg border border-slate-200">
-              <div class="font-bold text-dbm-green uppercase">MIS / Business Intelligence</div>
-              <div class="font-bold text-sm text-slate-800 mt-1">Wagner Alexandre Silva (Analista MIS)</div>
-              <div class="text-slate-500 mono mt-1">wagner.silva@dbm.com.br</div>
-              <p class="text-slate-600 mt-1.5">Manutenção dos scripts (Python, SQL, Pentaho), modelagem Power BI, DAX e publicações.</p>
-            </div>
-
-            <div class="p-3.5 rounded-lg border border-slate-200">
-              <div class="font-bold text-dbm-green uppercase">Control Desk</div>
-              <div class="font-bold text-sm text-slate-800 mt-1">Thais Moraski Rodrigues Dias (Analista de Control Desk)</div>
-              <div class="text-slate-500 mono mt-1">thais.dias@dbm.com.br</div>
-              <p class="text-slate-600 mt-1.5 leading-relaxed">
-                Criação e parametrização de filas conforme projetos (horários de funcionamento e vínculo de operadores), garantindo o bloqueio automático de chamadas fora da janela configurada (ex.: seg–sex, 08h às 20h).
-              </p>
-              <div class="mt-2 text-[11px] font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded px-2.5 py-1">
-                <strong>Nota de Compliance:</strong> Não realiza monitoramento intradia ativo de abandono; o acompanhamento D-0 é feito pela Operação via painel Hora a Hora (MIS/BI).
+        <!-- ABA: ARQUITETURA -->
+        <section id="mobview-arquitetura" class="mobtab-view hidden space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+              <span class="text-[11px] font-bold uppercase text-dbm-green">Painel 01 • D-1</span>
+              <h3 class="font-bold text-base text-dbm-dark mt-1">Mobilize Financial Services (MFS)</h3>
+              <p class="text-xs text-slate-600 mt-1.5">Forecast, SLA (20s), Logados/NR17, Pesquisa, Diário de Bordo e Performance (6 suboperações segmentadas via filtro).</p>
+              <div class="tech-only mono text-[10px] text-slate-500 mt-2 bg-slate-50 p-2 rounded border border-slate-200">
+                Mobilize Financial Services - DBM.pbix
               </div>
             </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+              <span class="text-[11px] font-bold uppercase text-dbm-green">Painel 02 • Intraday D-0</span>
+              <h3 class="font-bold text-base text-dbm-dark mt-1">Mobilize Hora a Hora</h3>
+              <p class="text-xs text-slate-600 mt-1.5">Acompanhamento do dia corrente das 08h00 às 20h00 (abertura por hora e intervalos de 10 minutos).</p>
+              <div class="tech-only mono text-[10px] text-slate-500 mt-2 bg-slate-50 p-2 rounded border border-slate-200">
+                Hora x Hora Mobilize.pbix • PostgreSQL Nexus ncall
+              </div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+              <span class="text-[11px] font-bold uppercase text-dbm-green">Painel 03 • D-1</span>
+              <h3 class="font-bold text-base text-dbm-dark mt-1">Mobilize Beyond Automotive (MBA)</h3>
+              <p class="text-xs text-slate-600 mt-1.5">Telefonia NEXCORE e Orion (Pentaho), Pesquisa de Satisfação e Diário de Bordo (4 suboperações segmentadas via filtro).</p>
+              <div class="tech-only mono text-[10px] text-slate-500 mt-2 bg-slate-50 p-2 rounded border border-slate-200">
+                Mobilize Beyond Automotive - DBM.pbix • Job_Mobilize.kjb
+              </div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+              <span class="text-[11px] font-bold uppercase text-dbm-green">Painel 04 • D-1 Voz & Texto</span>
+              <h3 class="font-bold text-base text-dbm-dark mt-1">Renault Geely do Brasil (RGdB)</h3>
+              <p class="text-xs text-slate-600 mt-1.5">Filas dedicadas de Voz (NEXCORE) e atendimentos Texto/WhatsApp via Tabulador Interno.</p>
+              <div class="tech-only mono text-[10px] text-slate-500 mt-2 bg-slate-50 p-2 rounded border border-slate-200">
+                Renault Geely do Brasil - DBM.pbix • PRO_TABULADOR_DBM
+              </div>
+            </div>
+          </div>
+
+          <!-- BLOCO TÉCNICO DE CAMINHOS (EXIBIDO APENAS NO MODO TÉCNICO BI) -->
+          <div class="tech-only bg-white rounded-xl border border-emerald-200 p-5 shadow-sm space-y-2 text-xs">
+            <h3 class="font-bold text-sm text-dbm-dark">Caminhos de Rede & Objetos Técnicos (Exclusivo BI)</h3>
+            <p><strong class="text-dbm-green">Painéis .pbix:</strong> <span class="mono">\\192.168.5.15\mis\Relatorios\PowerBI\MOBILIZE</span></p>
+            <p><strong class="text-dbm-green">Scripts Python (VM):</strong> <span class="mono">...\MOBILIZE\Python_e_exe</span> → <span class="mono">tbl_NIVEL_SERVICO</span>, <span class="mono">tbl_TEMPO_OPERADOR</span>, <span class="mono">tbl_pesquisa_satisfacao</span>, <span class="mono">tbl_quadro_funcionarios</span>, <span class="mono">tbl_escala_funcionarios</span></p>
+            <p><strong class="text-dbm-green">Pentaho (Orion/MBA):</strong> <span class="mono">...\MOBILIZE\Pentaho\Job_Mobilize.kjb</span></p>
+            <p><strong class="text-dbm-green">Bancos Externos:</strong> SQL <span class="mono">10.0.0.14 (PRO_TABULADOR_DBM)</span> • SQL <span class="mono">10.0.0.6 (QUALIDADE_DBM)</span> • PostgreSQL <span class="mono">137.131.202.253 (ncall)</span></p>
+            <p><strong class="text-dbm-green">Forecast CSV:</strong> <span class="mono">...\MOBILIZE\Forecast\forecast minuto 10 mobilize atual.csv</span></p>
+          </div>
+        </section>
+
+        <!-- ABA: COMPLIANCE & PONTOS FOCAIS -->
+        <section id="mobview-compliance" class="mobtab-view hidden space-y-4">
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+            <h3 class="font-bold text-base text-dbm-dark mb-3">Pontos Focais & Responsabilidades (RACI)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="p-3.5 rounded-lg border border-slate-200">
+                <div class="font-bold text-dbm-green uppercase">Operação</div>
+                <div class="font-bold text-sm text-slate-800 mt-1">Arthur Victor Pereira Da Rocha (Gerente)</div>
+                <div class="font-bold text-sm text-slate-800">Wesley Damiao Soares (Coordenador)</div>
+                <div class="text-slate-500 mono mt-1">arthur@dbm.com.br • wesley.soares@dbm.com.br</div>
+                <p class="text-slate-600 mt-1.5">Validação de resultados, consumo gerencial, quadro de funcionários e Diário de Bordo.</p>
+              </div>
 
               <div class="p-3.5 rounded-lg border border-slate-200">
-              <div class="font-bold text-dbm-green uppercase">Qualidade</div>
-              <div class="font-bold text-sm text-slate-800 mt-1">Andreia Correa dos Santos <span class="font-normal text-slate-500">(Monitoria)</span></div>
-              <div class="text-slate-500 mono text-[11px]">andreia.correa@dbm.com.br</div>
-              <div class="font-bold text-sm text-slate-800 mt-2">Amanda Cristina Banach <span class="font-normal text-slate-500">(Supervisão)</span></div>
-              <div class="text-slate-500 mono text-[11px]">amanda.banach@dbm.com.br</div>
-              <div class="font-bold text-sm text-slate-800 mt-2">Kassia Fabiana Saraiva Oliveira <span class="font-normal text-slate-500">(Supervisão)</span></div>
-              <div class="text-slate-500 mono text-[11px]">kassia.oliveira@dbm.com.br</div>
-              <div class="mt-2 text-[11px] font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded px-2.5 py-1">
-                <strong>Em confirmação:</strong> Detalhamento das atribuições e fluxo de validação de monitoria/pesquisa.
+                <div class="font-bold text-dbm-green uppercase">Planejamento (WFM)</div>
+                <div class="font-bold text-sm text-slate-800 mt-1">Andre De Oliveira Rocha (Analist Cont Desk)</div>
+                <div class="text-slate-500 mono mt-1">andre.rocha@dbm.com.br</div>
+                <p class="text-slate-600 mt-1.5">Fornecimento das bases de Forecast (volume, NS previsto, HC previsto) e escalas.</p>
+              </div>
+
+              <div class="p-3.5 rounded-lg border border-slate-200">
+                <div class="font-bold text-dbm-green uppercase">MIS / Business Intelligence</div>
+                <div class="font-bold text-sm text-slate-800 mt-1">Wagner Alexandre Silva (Analista MIS)</div>
+                <div class="text-slate-500 mono mt-1">wagner.silva@dbm.com.br</div>
+                <p class="text-slate-600 mt-1.5">Manutenção dos scripts (Python, SQL, Pentaho), modelagem Power BI, DAX e publicações.</p>
+              </div>
+
+              <div class="p-3.5 rounded-lg border border-slate-200">
+                <div class="font-bold text-dbm-green uppercase">Control Desk</div>
+                <div class="font-bold text-sm text-slate-800 mt-1">Gabriel Gomes</div>
+                <p class="text-slate-600 mt-1.5 leading-relaxed">
+                  Criação e parametrização de filas (horários e operadores), garantindo bloqueio automático fora da janela configurada (ex.: seg–sex, 08h às 20h).
+                </p>
+                <div class="mt-2 text-[11px] font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded px-2.5 py-1">
+                  <strong>Nota:</strong> Não realiza monitoramento intradia ativo de abandono; o acompanhamento D-0 é feito via painel Hora a Hora (MIS/BI).
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-lg border border-slate-200 md:col-span-2">
+                <div class="font-bold text-dbm-green uppercase">Qualidade</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-1.5">
+                  <div>
+                    <div class="font-bold text-slate-800">Andreia Correa dos Santos</div>
+                    <div class="text-slate-500 text-[11px]">Monitoria • <span class="mono">andreia.correa@dbm.com.br</span></div>
+                  </div>
+                  <div>
+                    <div class="font-bold text-slate-800">Amanda Cristina Banach</div>
+                    <div class="text-slate-500 text-[11px]">Supervisão • <span class="mono">amanda.banach@dbm.com.br</span></div>
+                  </div>
+                  <div>
+                    <div class="font-bold text-slate-800">Kassia Fabiana Saraiva Oliveira</div>
+                    <div class="text-slate-500 text-[11px]">Supervisão • <span class="mono">kassia.oliveira@dbm.com.br</span></div>
+                  </div>
+                </div>
+                <div class="mt-2 text-[11px] font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded px-2.5 py-1">
+                  <strong>Aguardando retorno:</strong> Detalhamento das atribuições individuais e fluxo de validação de monitoria/pesquisa.
+                </div>
               </div>
             </div>
-        </div>
+          </div>
+        </section>
 
-        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3 text-xs">
-          <h3 class="font-bold text-base text-dbm-dark">Controles de Salvaguarda & Adequação Compliance</h3>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5">
-              <div class="font-bold text-slate-800">Estado Atual (As-Is)</div>
-              <p class="text-slate-600">• Scripts Python/Pentaho versionados manualmente em pastas datadas na rede MIS e executados em VM.</p>
-              <p class="text-slate-600">• Arquivos <span class="mono">.pbix</span> armazenados na rede sem rotina formal de backup datado.</p>
-              <p class="text-slate-600">• Glossário Interativo integrado diretamente nos painéis.</p>
+        <!-- ABA: HISTÓRICO & ADITIVOS -->
+        <section id="mobview-historico" class="mobtab-view hidden">
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3 overflow-x-auto">
+            <h3 class="font-bold text-base text-dbm-dark">Trilha de Auditoria & Aditivos de Escopo</h3>
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="dbm-dark text-white uppercase">
+                  <th class="py-2.5 px-3">Data</th>
+                  <th class="py-2.5 px-3">Tipo</th>
+                  <th class="py-2.5 px-3">Descrição do Evento / Regra</th>
+                  <th class="py-2.5 px-3">Data de Corte</th>
+                  <th class="py-2.5 px-3">Responsável</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr>
+                  <td class="py-3 px-3 font-semibold">Dez/2026</td>
+                  <td class="py-3 px-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-dbm-dark font-bold">Implantação</span></td>
+                  <td class="py-3 px-3">Mapeamento inicial do ecossistema Mobilize (MFS, D-0, MBA, RGdB) e estruturação da Wiki Piloto.</td>
+                  <td class="py-3 px-3 mono">Vigente</td>
+                  <td class="py-3 px-3">MIS / BI (Évelim & Wagner)</td>
+                </tr>
+                <tr class="hover:bg-emerald-50/40 transition">
+                  <td class="py-3 px-3 font-semibold text-slate-700">~2025</td>
+                  <td class="py-3 px-3"><span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-bold">Corte de Canal</span></td>
+                  <td class="py-3 px-3">Interrupção da entrada de dados do WhatsApp no <strong>MFS</strong> pela migração para plataforma do cliente.</td>
+                  <td class="py-3 px-3 mono text-slate-600">Há ~1 a 1,5 ano</td>
+                  <td class="py-3 px-3">Operação / MIS</td>
+                </tr>
+                <tr class="bg-emerald-50/40">
+                  <td class="py-3 px-3 font-semibold text-dbm-dark">Em fila</td>
+                  <td class="py-3 px-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-dbm-dark font-bold">Retomada / Aditivo</span></td>
+                  <td class="py-3 px-3">Chamado aberto para retomada do WhatsApp (MFS) na nova plataforma. Validação dos indicadores com a Operação no início do processo.</td>
+                  <td class="py-3 px-3 mono text-dbm-green font-semibold">Prev.: 1 a 1,5 mês</td>
+                  <td class="py-3 px-3">Operação / MIS</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===================================== -->
+      <!-- PÁGINA 3: CARTEIRA LIGGA (EM MAPEAMENTO) -->
+      <!-- ===================================== -->
+      <div id="page-ligga" class="page-view space-y-6">
+        <section class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Próxima Carteira do Cronograma</span>
+              <h1 class="text-2xl font-extrabold text-dbm-dark mt-0.5">Operação Ligga</h1>
+              <p class="text-sm text-slate-600 mt-1">Página reservada para o levantamento de Governança e Compliance da carteira Ligga.</p>
             </div>
-            <div class="p-4 rounded-lg bg-emerald-50 border border-emerald-200 space-y-1.5">
-              <div class="font-bold text-dbm-dark">Plano de Compliance (To-Be)</div>
-              <p class="text-slate-700">• Criar pasta <span class="mono">_Historico_Versoes</span> para backup datado dos <span class="mono">.pbix</span> antes de alterações DAX.</p>
-              <p class="text-slate-700">• Exigir registro formal (chamado/e-mail) com <strong>Data de Corte</strong> para novos indicadores ou aditivos.</p>
-              <p class="text-slate-700">• Documentar regras de acesso/RLS por suboperação no Portal BI DBM.</p>
+            <span class="px-3 py-1.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">
+              Em Mapeamento
+            </span>
+          </div>
+        </section>
+
+        <section class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <h2 class="text-base font-bold text-dbm-dark">Checklist de Levantamento (Padrão DBM)</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
+              <div class="font-bold text-dbm-dark">1. Visão Geral & Painéis</div>
+              <p class="text-slate-600">Listar todos os dashboards (.pbix), modalidades (Voz/Texto/Ativo/Receptivo) e SLAs de atualização (D-1 / D-0).</p>
+            </div>
+            <div class="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
+              <div class="font-bold text-dbm-dark">2. Métricas, Fontes & Caminhos</div>
+              <p class="text-slate-600">Fórmulas oficiais, scripts Python/Pentaho, servidores/tabelas SQL e diretório de rede.</p>
+            </div>
+            <div class="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
+              <div class="font-bold text-dbm-dark">3. Pontos Focais (RACI)</div>
+              <p class="text-slate-600">Operação, Planejamento/WFM, Control Desk, Qualidade e Analista MIS responsável.</p>
+            </div>
+            <div class="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
+              <div class="font-bold text-dbm-dark">4. Rastreabilidade & Aditivos</div>
+              <p class="text-slate-600">Fluxo de chamados, backup de versões (.pbix), canais desativados e datas de corte.</p>
             </div>
           </div>
-        </div>
-      </section>
-
-      <!-- ABA 4: HISTÓRICO & ADITIVOS -->
-      <section id="view-historico" class="tab-view hidden">
-        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
-          <h3 class="font-bold text-base text-dbm-dark">Trilha de Auditoria & Aditivos de Escopo</h3>
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="dbm-dark text-white uppercase">
-                <th class="py-2.5 px-3">Data</th>
-                <th class="py-2.5 px-3">Tipo</th>
-                <th class="py-2.5 px-3">Descrição do Evento / Regra</th>
-                <th class="py-2.5 px-3">Data de Corte</th>
-                <th class="py-2.5 px-3">Responsável</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-              <tr>
-                <td class="py-3 px-3 font-semibold">Dez/2026</td>
-                <td class="py-3 px-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-dbm-dark font-bold">Implantação</span></td>
-                <td class="py-3 px-3">Mapeamento inicial do ecossistema Mobilize (MFS, D-0, MBA, RGdB) e criação da Wiki Piloto.</td>
-                <td class="py-3 px-3 mono">Vigente</td>
-                <td class="py-3 px-3">MIS / BI (Évelim & Wagner)</td>
-              </tr>
-              <tr class="hover:bg-emerald-50/40 transition">
-                <td class="py-3 px-3 font-semibold text-slate-700">~2025</td>
-                <td class="py-3 px-3">
-                  <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-bold">Corte de Canal</span>
-                </td>
-                <td class="py-3 px-3 leading-relaxed">
-                  Interrupção da entrada de dados do canal WhatsApp no painel <strong>MFS</strong> devido à migração do atendimento para plataforma do cliente (à época, a Operação priorizou outras entregas).
-                </td>
-                <td class="py-3 px-3 mono text-slate-600">Há ~1 a 1,5 ano</td>
-                <td class="py-3 px-3">Operação / MIS</td>
-              </tr>
-              <tr class="bg-emerald-50/40 hover:bg-emerald-50/70 transition">
-                <td class="py-3 px-3 font-semibold text-dbm-dark">Em fila</td>
-                <td class="py-3 px-3">
-                  <span class="px-2 py-0.5 rounded bg-emerald-100 text-dbm-dark font-bold">Retomada / Aditivo</span>
-                </td>
-                <td class="py-3 px-3 leading-relaxed">
-                  Chamado aberto para retomada da integração do WhatsApp (MFS) a partir da nova plataforma do cliente. A manutenção ou revisão dos indicadores originais será validada com a Operação no início do projeto.
-                </td>
-                <td class="py-3 px-3 mono text-dbm-green font-semibold">Prev.: 1 a 1,5 mês</td>
-                <td class="py-3 px-3">Operação / MIS</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
+        </section>
+      </div>
 
     </main>
   </div>
 
-  <!-- BOTÃO FLUTUANTE CLARA (ESPAÇO RESERVADO) -->
+  <!-- BOTÃO FLUTUANTE CLARA -->
   <div class="fixed bottom-5 right-5 z-40">
     <div id="claraBox" class="hidden mb-3 w-80 bg-white rounded-2xl shadow-xl border border-emerald-200 overflow-hidden">
       <div class="dbm-dark text-white px-4 py-3 flex items-center justify-between">
@@ -386,8 +509,8 @@
         <button onclick="toggleClara()" class="text-xs text-emerald-200 hover:text-white">✕</button>
       </div>
       <div class="p-4 text-xs text-slate-600 space-y-2">
-        <p class="font-semibold text-dbm-dark">Olá! Em breve estarei conectada diretamente a esta Wiki.</p>
-        <p>Você poderá me perguntar regras como <em>"Como é calculado o NS de 20s da Mobilize?"</em> ou <em>"Qual a meta NR17 da escala 06:20?"</em>.</p>
+        <p class="font-semibold text-dbm-dark">Olá! Em breve estarei conectada a todas as carteiras desta Wiki.</p>
+        <p>Você poderá consultar regras como <em>"Como é calculado o NS de 20s da Mobilize?"</em> ou <em>"Quais os pontos focais da Ligga?"</em>.</p>
       </div>
     </div>
     <button onclick="toggleClara()"
@@ -399,21 +522,44 @@
 
   <script>
     const indicators = [
-      { cat: 'Forecast', name: 'Forecast TT / TD', rule: 'Volume total previsto para o período (TT) ou acumulado até D-1 / hora atual (TD).', scope: 'MFS / Hora a Hora', source: 'Forecast (WFM) + SQL Server' },
-      { cat: 'Forecast', name: '% Projetado / % Projetado TD', rule: 'Desvio da projeção frente ao previsto. Farol: ✅ até 100% | ⚠️ 100,1% a 110% | ⛔ acima de 110%.', scope: 'MFS / Hora a Hora', source: 'NEXCORE + Forecast (Python/SQL)' },
-      { cat: 'SLA', name: 'Recebido / Atendidas / Abandono', rule: 'Chamadas entrantes na fila no horário de atendimento (Atendidas + Abandono).', scope: 'MFS, MBA e RGdB', source: 'NEXCORE (SQL) e Orion (Pentaho)' },
-      { cat: 'SLA', name: 'Rechamadas', rule: 'Contatos repetidos do mesmo número no mesmo dia, contabilizados a partir da 2ª ligação.', scope: 'MFS, MBA e RGdB', source: 'NEXCORE / Orion' },
-      { cat: 'SLA', name: 'NS (Nível de Serviço 20s)', rule: 'Atd até NS ÷ (Atendidas + Abd Após NS). Abandonos em até 20s não penalizam. Farol: Verde se ≥ NS Prev.', scope: 'MFS, MBA e RGdB', source: 'NEXCORE / Orion' },
-      { cat: 'SLA', name: 'PCA / TMA / TME', rule: 'PCA = Atendidas ÷ Recebido. TMA e TME = Tempo Médio de Atendimento e Espera (HH:MM:SS).', scope: 'MFS, MBA e RGdB', source: 'NEXCORE / Orion' },
-      { cat: 'Pausas', name: 'Hc Real / FTE / FTE Prod.', rule: 'Hc Real = logins distintos. FTE = Tempo logado ÷ carga prevista (ex: 06:20 = 380m). FTE Prod. desconta pausas.', scope: 'MFS', source: 'NEXCORE + Base_login_linha' },
-      { cat: 'Pausas', name: 'Meta NR17 / TMP NR17', rule: 'Meta NR17 ponderada pelas escalas logadas (40 min para 06:20; 80 min para 08:12) vs. tempo médio efetivo.', scope: 'MFS', source: 'Base_login_linha + Escalas WFM' },
-      { cat: 'Texto', name: 'Atendimentos Texto / WhatsApp', rule: 'Total de tabulações, D-1 fixo vs. D-2, concessionárias distintas, motivos e faixas horárias (<09h até >18h).', scope: 'RGdB', source: 'Tabulador Interno (SQL direto)' },
-      { cat: 'Qualidade', name: 'NPS / CSAT / FCR', rule: 'NPS = % Promotores − % Detratores; CSAT = % satisfeitos; FCR = % resolução no primeiro contato.', scope: 'MFS e MBA', source: 'Base_Pesquisa / NEXCORE' },
-      { cat: 'Qualidade', name: 'Diário de Bordo & Performance', rule: 'Ocorrências diárias, Quartis, Notas de Qualidade, Aderência a HL/Escala e ABS por operador/equipe.', scope: 'MFS e MBA', source: 'Quadro Funcionários + Diário de Bordo' }
+      { cat: 'Forecast', name: 'Forecast TT / TD', rule: 'Volume total previsto para o período (TT) ou acumulado até D-1 / hora atual (TD).', scope: 'MFS / Hora a Hora', source: 'Forecast CSV + SQL Server' },
+      { cat: 'Forecast', name: '% Projetado / % Projetado TD', rule: 'Desvio da projeção frente ao previsto. Farol: ✅ até 100% | ⚠️ 100,1% a 110% | ⛔ acima de 110%.', scope: 'MFS / Hora a Hora', source: 'PRO_MIS.dw_dbm.tbl_NIVEL_SERVICO' },
+      { cat: 'SLA', name: 'Recebido / Atendidas / Abandono', rule: 'Chamadas entrantes na fila no horário de atendimento (Atendidas + Abandono).', scope: 'MFS, MBA e RGdB', source: 'tbl_NIVEL_SERVICO (Python / Job_Mobilize.kjb)' },
+      { cat: 'SLA', name: 'Rechamadas', rule: 'Contatos repetidos do mesmo número no mesmo dia, contabilizados a partir da 2ª ligação.', scope: 'MFS, MBA e RGdB', source: 'Rechamada_mobilize.py' },
+      { cat: 'SLA', name: 'NS (Nível de Serviço 20s)', rule: 'Atd até NS ÷ (Atendidas + Abd Após NS). Abandonos em até 20s não penalizam. Farol: Verde se ≥ NS Prev.', scope: 'MFS, MBA e RGdB', source: 'tbl_NIVEL_SERVICO' },
+      { cat: 'SLA', name: 'PCA / TMA / TME', rule: 'PCA = Atendidas ÷ Recebido. TMA e TME = Tempo Médio de Atendimento e Espera (HH:MM:SS).', scope: 'MFS, MBA e RGdB', source: 'tbl_NIVEL_SERVICO / tbl_TEMPO_OPERADOR' },
+      { cat: 'Pausas', name: 'Hc Real / FTE / FTE Prod.', rule: 'Hc Real = logins distintos. FTE = Tempo logado ÷ carga prevista (ex: 06:20 = 380m). FTE Prod. desconta pausas.', scope: 'MFS', source: 'tbl_TEMPO_OPERADOR / tbl_escala_funcionarios' },
+      { cat: 'Pausas', name: 'Meta NR17 / TMP NR17', rule: 'Meta NR17 ponderada pelas escalas logadas (40 min para 06:20; 80 min para 08:12) vs. tempo médio efetivo.', scope: 'MFS', source: 'tbl_TEMPO_OPERADOR / tbl_escala_funcionarios' },
+      { cat: 'Texto', name: 'Atendimentos Texto / WhatsApp', rule: 'Total de tabulações, D-1 fixo vs. D-2, concessionárias distintas, motivos e faixas horárias (<09h até >18h).', scope: 'RGdB', source: '10.0.0.14 | PRO_TABULADOR_DBM (TbkoHotlineAtendimento)' },
+      { cat: 'Qualidade', name: 'NPS / CSAT / FCR', rule: 'NPS = % Promotores − % Detratores; CSAT = % satisfeitos; FCR = % resolução no primeiro contato.', scope: 'MFS e MBA', source: 'tbl_pesquisa_satisfacao' },
+      { cat: 'Qualidade', name: 'Diário de Bordo & Performance', rule: 'Ocorrências diárias, Quartis, Notas de Qualidade, Aderência a HL/Escala e ABS por operador/equipe.', scope: 'MFS e MBA', source: '10.0.0.6 | QUALIDADE_DBM (monitoria) + Google Sheets' }
     ];
 
     let currentCat = 'Todos';
     let currentQuery = '';
+
+    function openPage(pageId) {
+      document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + pageId).classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.className = 'nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-100 text-sm font-semibold transition';
+      });
+      const activeBtn = document.getElementById('nav-' + pageId);
+      if (activeBtn) {
+        activeBtn.className = 'nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg dbm-green text-white text-sm font-semibold shadow-sm transition';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchMobTab(tabId) {
+      document.querySelectorAll('.mobtab-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById('mobview-' + tabId).classList.remove('hidden');
+      document.querySelectorAll('.mobtab-btn').forEach(btn => {
+        btn.className = 'mobtab-btn px-4 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+      });
+      document.getElementById('mobtab-' + tabId).className = 'mobtab-btn px-4 py-2 rounded-lg text-xs font-bold dbm-green text-white transition';
+    }
 
     function renderTable() {
       const tbody = document.getElementById('indicatorsTableBody');
@@ -423,7 +569,6 @@
         const matchText = !q || item.name.toLowerCase().includes(q) || item.rule.toLowerCase().includes(q) || item.scope.toLowerCase().includes(q) || item.source.toLowerCase().includes(q);
         return matchCat && matchText;
       });
-
       tbody.innerHTML = filtered.map(item => `
         <tr class="hover:bg-emerald-50/40 transition">
           <td class="py-3.5 px-4 font-bold text-dbm-dark align-top">${item.name}</td>
@@ -444,15 +589,6 @@
           : 'cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600';
       });
       renderTable();
-    }
-
-    function switchTab(tabId) {
-      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
-      document.getElementById('view-' + tabId).classList.remove('hidden');
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.className = 'tab-btn px-4 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
-      });
-      document.getElementById('tab-' + tabId).className = 'tab-btn px-4 py-2 rounded-lg text-xs font-bold dbm-green text-white transition';
     }
 
     function setTechMode(isTech) {
@@ -480,8 +616,14 @@
       document.getElementById('claraBox').classList.toggle('hidden');
     }
 
-    document.getElementById('globalSearch').addEventListener('input', e => { currentQuery = e.target.value; renderTable(); });
-    document.getElementById('mobileSearch').addEventListener('input', e => { currentQuery = e.target.value; renderTable(); });
+    document.getElementById('globalSearch').addEventListener('input', e => {
+      currentQuery = e.target.value;
+      if (!document.getElementById('page-mobilize').classList.contains('active')) {
+        openPage('mobilize');
+        switchMobTab('indicadores');
+      }
+      renderTable();
+    });
 
     renderTable();
   </script>
